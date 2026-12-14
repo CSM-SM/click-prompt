@@ -102,7 +102,7 @@ const METHOD = [
 const SITES = [
   ['알아서 찾기', 'globe', '', '필요한 사이트는 알아서 찾아서'], ['Gmail', 'mail'], ['구글 시트', 'sheet'], ['네이버', 'txt:N'], ['쿠팡', 'shopping-bag'],
   ['노션', 'notebook-pen'], ['슬랙', 'hash'], ['인스타그램', 'camera'], ['유튜브', 'circle-play'],
-  ['플로우', 'messages-square', '', '플로우(flow.team) 업무 협업툴'], ['힉스필드', 'wand-sparkles', '', '힉스필드(higgsfield.ai)']
+  ['플로우', 'messages-square', '', '플로우(flow.team) 업무 협업툴', { id: 'flow', name: '플로우 업무 협업툴', ph: '예: https://회사이름.flow.team' }], ['힉스필드', 'wand-sparkles', '', '힉스필드(higgsfield.ai)']
 ];
 const AGENT_RULES = [
   ['부족한 정보는 먼저 질문', 'message-circle-question', '', '조건이 분명하지 않으면 시작 전에 먼저 질문해줘.'],

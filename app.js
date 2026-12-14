@@ -51,7 +51,7 @@
   const badge = () => `<span class="badge">${svgIcon('check', 'ck')}</span>`;
 
   /* ---------- 옵션 정규화 ---------- */
-  const norm = (o) => (Array.isArray(o) ? { l: o[0], i: o[1] || '', en: o[2] || '', p: o[3] || '' } : o);
+  const norm = (o) => (Array.isArray(o) ? { l: o[0], i: o[1] || '', en: o[2] || '', p: o[3] || '', ws: o[4] || null } : o);
   const normSub = (s) => (Array.isArray(s) ? { l: s[0], i: s[1], role: s[2], task: s[3] } : s);
   const v = (o) => (o ? (o.p || o.l) : '');
 
@@ -388,6 +388,7 @@
     if (st.multi) {
       const arr = S.ans[st.key] || [];
       const at = arr.findIndex((x) => x.l === o.l);
+      if (at < 0 && o.ws) return openWs(st, o, el);   // 회사 전용 주소가 있는 사이트(예: 플로우)
       if (at >= 0) arr.splice(at, 1); else arr.push(o);
       S.ans[st.key] = arr;
       el.classList.toggle('sel');
@@ -429,6 +430,7 @@
     $('#dlgDesc').textContent = isAI ? '목록에 없는 AI 이름을 적어주세요. (완성 후 프롬프트를 복사해 붙여넣으면 돼요)' : st.kind === 'mode' ? '하고 싶은 작업을 적어주세요.' : `「${st.q || ''}」 원하는 항목을 적어주세요.`;
     dlgInput.placeholder = isAI ? '예: Copilot, 뤼튼, Midjourney' : '예: ' + exampleFor(st);
     dlgInput.value = '';
+    dlgInput.maxLength = 60;
     $('.dlg-orb', dlg).innerHTML = orbHTML({ type: 'custom' });
     dlg.hidden = false;
     setTimeout(() => dlgInput.focus(), 60);
@@ -437,8 +439,42 @@
     const ex = { purpose: '여행 콘텐츠 기획', task: '유튜브 대본', why: '사내 교육 자료', audience: '시니어 고객', tone: '차분하고 따뜻하게', format: '카드뉴스 문구', length: '1분 분량', method: '이모지 사용 금지', mode: '보고서 요약' };
     return ex[st.key] || '원하는 내용을 짧게';
   }
+  /* 회사 워크스페이스 주소: 이 브라우저(localStorage)에만 저장 */
+  const wsKey = (o) => 'cp_ws_' + o.ws.id;
+  function openWs(st, o, nodeEl) {
+    if (busy) return;
+    dlgCtx = { ws: true, st, o, nodeEl };
+    $('#dlgTitle').textContent = `${o.l} 주소 (선택)`;
+    $('#dlgDesc').textContent = `회사 전용 ${o.l} 주소가 있으면 붙여넣으세요. 이 브라우저에만 저장되고 서버로 보내지 않아요. 없으면 비워두고 선택하기를 누르세요.`;
+    dlgInput.placeholder = o.ws.ph;
+    dlgInput.maxLength = 300;
+    let saved = '';
+    try { saved = localStorage.getItem(wsKey(o)) || ''; } catch (e) { /* 무시 */ }
+    dlgInput.value = saved;
+    $('.dlg-orb', dlg).innerHTML = orbHTML({ type: 'opt', i: o.i, l: o.l });
+    dlg.hidden = false;
+    setTimeout(() => { dlgInput.focus(); dlgInput.select(); }, 60);
+  }
+  function normUrl(val) {
+    if (!val) return '';
+    try { const u = new URL(/^https?:\/\//i.test(val) ? val : 'https://' + val); return u.origin; } catch (e) { return ''; }
+  }
+  function confirmWs() {
+    const { st, o, nodeEl } = dlgCtx;
+    const url = normUrl(dlgInput.value.trim());
+    if (dlgInput.value.trim() && !url) return dlgInput.focus();
+    closeCustom();
+    try { if (url) localStorage.setItem(wsKey(o), url); else localStorage.removeItem(wsKey(o)); } catch (e) { /* 무시 */ }
+    const picked = url ? { ...o, p: `${o.ws.name} (회사 주소: ${url})` } : o;
+    S.ans[st.key] = (S.ans[st.key] || []).concat(picked);
+    nodeEl.classList.add('sel');
+    linkHighlight();
+    renderPreview();
+    renderTrail(steps());
+  }
   function closeCustom() { dlg.hidden = true; dlgCtx = null; }
   function confirmCustom() {
+    if (dlgCtx && dlgCtx.ws) return confirmWs();
     const val = dlgInput.value.trim();
     if (!val || !dlgCtx) return dlgInput.focus();
     const { st, nodeEl } = dlgCtx;
