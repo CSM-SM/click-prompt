@@ -15,9 +15,10 @@
     perplexity: { c: '#1f9aa8', ink: '#fff' },
     deepseek: { c: '#4d6bfe', ink: '#fff' },
     higgsfield: { c: '#d2f53c', c2: '#7f9a12', ink: '#0b0d12' },
+    flow: { c: '#2c3142', c2: '#050608', ink: '#fff' },
     custom: { c: '#6b7385', ink: '#fff' }
   };
-  const ACCENT = { aside: '#0a9bff', chatgpt: '#10a37f', claude: '#d97757', gemini: '#6d7cf2', perplexity: '#1f9aa8', deepseek: '#4d6bfe', higgsfield: '#c6e83a' };
+  const ACCENT = { aside: '#0a9bff', chatgpt: '#10a37f', claude: '#d97757', gemini: '#6d7cf2', perplexity: '#1f9aa8', deepseek: '#4d6bfe', higgsfield: '#c6e83a', flow: '#8b7bff' };
 
   const S = { ai: null, mode: null, ans: {}, custom: {}, idx: 0, topic: '', refs: '', files: [], edited: null };
   let busy = false;
@@ -222,6 +223,24 @@
         S.refs.trim() && `참고: ${S.refs.trim()}`
       ];
       return '아래 조건으로 이미지를 만들어줘.\n' + bullets(lines);
+    },
+    veo() {
+      const g = (k) => one(k) && (one(k).en || one(k).l);
+      const frames = S.mode && S.mode.id === 'frames';
+      const audio = many('audio').map((x) => x.en || x.l);
+      return [
+        frames && 'Use the uploaded image as the first frame and bring it to life.',
+        `${S.topic.trim() || '[describe your scene]'}.`,
+        [g('subject'), g('use')].filter(Boolean).join(', '),
+        g('motion') && `Camera: ${g('motion')}.`,
+        g('style') && `Style: ${g('style')}.`,
+        g('mood') && `Mood: ${g('mood')}.`,
+        audio.length && `Audio: ${audio.join(', ')}.`,
+        many('extra').length && many('extra').map((x) => x.en || x.l).join(', ') + '.',
+        g('ratio') && `Aspect ratio: ${g('ratio')}.`,
+        S.files.length && `${frames ? 'First frame image' : 'Reference files'}: ${fileNames().join(', ')}`,
+        S.refs.trim() && `Reference: ${S.refs.trim()}`
+      ].filter(Boolean).join('\n');
     },
     video() {
       if (isEn()) {
@@ -761,8 +780,8 @@
     if (!m.launch) return '프롬프트를 복사해 두었어요. ' + (m.pasteHint || '사용하는 AI의 입력창에 Ctrl+V(붙여넣기) 하세요.');
     let h = m.prefill
       ? (m.autoSend ? `${S.ai.name}에 프롬프트가 들어가고 바로 실행돼요.` : `${S.ai.name} 입력창에 프롬프트가 자동으로 들어가요. 확인 후 전송만 누르세요.`)
-      : `${S.ai.name}은(는) 자동 입력을 지원하지 않아 프롬프트를 복사해 두었어요. 입력창에 Ctrl+V(붙여넣기) 하세요.`;
-    if (m.pasteHint) h += ' ' + m.pasteHint;
+      : `${S.ai.name}은(는) 자동 입력을 지원하지 않아 프롬프트를 복사해 두었어요. ` + (m.pasteHint || '입력창에 Ctrl+V(붙여넣기) 하세요.');
+    if (m.prefill && m.pasteHint) h += ' ' + m.pasteHint;
     return h;
   }
   function launch(first) {

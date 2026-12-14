@@ -77,6 +77,14 @@ const AIS = [
       { id: 'image', name: '이미지', icon: 'image', desc: '사진·아트 생성', flow: 'image', launch: 'https://higgsfield.ai/create/image' },
       { id: 'video', name: '영상', icon: 'clapperboard', desc: '시네마틱 영상', flow: 'video', launch: 'https://higgsfield.ai/create/video' }
     ]
+  },
+  {
+    id: 'flow', name: 'Flow', desc: 'Google Veo 영상', lang: 'en',
+    modes: [
+      { id: 'text', name: '텍스트→영상', icon: 'clapperboard', desc: '글로 영상 만들기', flow: 'veo', launch: 'https://flow.google.com/', pasteHint: 'Flow에서 새 프로젝트를 열고 입력창에 붙여넣으세요.' },
+      { id: 'frames', name: '이미지→영상', icon: 'images', desc: '사진을 움직이게', flow: 'veo', launch: 'https://flow.google.com/', pasteHint: 'Flow에서 이미지를 첫 프레임으로 올리고 입력창에 붙여넣으세요.' },
+      { id: 'image', name: '이미지', icon: 'image', desc: '이미지 생성', flow: 'image', launch: 'https://flow.google.com/', pasteHint: 'Flow에서 이미지 만들기를 고르고 입력창에 붙여넣으세요.' }
+    ]
   }
 ];
 
@@ -93,7 +101,8 @@ const METHOD = [
 
 const SITES = [
   ['알아서 찾기', 'globe', '', '필요한 사이트는 알아서 찾아서'], ['Gmail', 'mail'], ['구글 시트', 'sheet'], ['네이버', 'txt:N'], ['쿠팡', 'shopping-bag'],
-  ['노션', 'notebook-pen'], ['슬랙', 'hash'], ['인스타그램', 'camera'], ['유튜브', 'circle-play']
+  ['노션', 'notebook-pen'], ['슬랙', 'hash'], ['인스타그램', 'camera'], ['유튜브', 'circle-play'],
+  ['Flow', 'clapperboard', '', 'Google Flow(flow.google.com)'], ['힉스필드', 'wand-sparkles', '', '힉스필드(higgsfield.ai)']
 ];
 const AGENT_RULES = [
   ['부족한 정보는 먼저 질문', 'message-circle-question', '', '조건이 분명하지 않으면 시작 전에 먼저 질문해줘.'],
@@ -118,6 +127,7 @@ const FLOWS = {
         ['시트·문서 정리', 'sheet', '', '찾은 내용을 구글 시트나 문서에 정리해줘.'],
         ['SNS·콘텐츠 게시', 'send', '', '콘텐츠를 준비해서 게시 직전 상태까지 만들어줘.'],
         ['예약·일정 잡기', 'calendar-check', '', '조건에 맞는 예약이나 일정을 찾아 잡아줘.'],
+        ['AI 영상·이미지 만들기', 'clapperboard', '', 'Flow 같은 AI 도구에서 영상·이미지를 만들고 결과물을 내려받아줘.'],
         ['지금 페이지 요약', 'scroll-text', '', '지금 보고 있는 페이지를 읽고 핵심을 정리해줘.']
       ] },
       { key: 'sites', q: '어느 사이트에서 작업하나요?', multi: true, optional: true, options: [['지금 보는 페이지', 'app-window', '', '지금 열려 있는 페이지']].concat(SITES) },
@@ -411,6 +421,38 @@ const FLOWS = {
       ] },
       { key: 'ratio', q: '비율은?', options: [
         ['9:16 세로', 'txt:9:16', '9:16'], ['16:9 가로', 'txt:16:9', '16:9'], ['1:1 정사각', 'txt:1:1', '1:1']
+      ] },
+      { key: 'extra', q: '추가 조건 (선택)', multi: true, optional: true, options: [
+        ['자막·글자 없이', 'ban', 'no text or subtitles'], ['슬로모션', 'turtle', 'smooth slow motion'], ['자연스러운 동작', 'activity', 'natural realistic movement'], ['마지막 제품 클로즈업', 'scan-search', 'end with a close-up of the product']
+      ] }
+    ]
+  },
+
+  /* ───────── Google Flow (Veo) ───────── */
+  veo: {
+    label: 'Veo 영상',
+    topicHint: { q: '영상 장면을 한 줄로 적어주세요', ph: '예: 비 오는 밤거리를 걷는 여성', phEn: '예: a woman walking down a rainy street at night (영어로 쓰면 더 정확해요)' },
+    steps: [
+      { key: 'use', q: '어떤 영상인가요?', options: [
+        ['광고 영상', 'tv', 'commercial ad'], ['숙폼(릴스·쇼츠)', 'smartphone', 'short-form vertical video'], ['제품 소개', 'package', 'product showcase'], ['뮤직비디오 느낌', 'music', 'music video'], ['시네마틱 장면', 'film', 'cinematic scene'], ['브이로그', 'video', 'vlog style']
+      ] },
+      { key: 'subject', q: '무엇이 주인공인가요?', options: [
+        ['인물', 'user', 'a person'], ['제품', 'package-open', 'a product'], ['음식', 'soup', 'food'], ['동물', 'cat', 'an animal'], ['풍경', 'mountain-snow', 'a landscape'], ['도시', 'building', 'a city']
+      ] },
+      { key: 'motion', q: '카메라 움직임은?', options: [
+        ['천천히 줌 인', 'zoom-in', 'slow push-in'], ['주위를 도는 오비트', 'rotate-3d', 'orbit camera around the subject'], ['따라가는 트래킹', 'move-right', 'tracking shot'], ['드론 공중 샷', 'drone', 'aerial drone shot'], ['고정 카메라', 'pin', 'static camera'], ['핸드헬드', 'smartphone', 'handheld camera']
+      ] },
+      { key: 'style', q: '어떤 스타일로?', options: [
+        ['실사', 'camera', 'photorealistic'], ['시네마틱', 'clapperboard', 'cinematic, film grain'], ['애니메이션', 'sparkles', 'anime style'], ['3D', 'box', '3D animation'], ['다큐멘터리', 'mic-vocal', 'documentary style']
+      ] },
+      { key: 'mood', q: '분위기는?', options: [
+        ['밝고 경쾌하게', 'sun', 'bright and upbeat'], ['잔잔한 감성', 'moon-star', 'calm and emotional'], ['긴장감 있게', 'heart-pulse', 'tense and dramatic'], ['고급스럽게', 'gem', 'luxurious and elegant'], ['몽환적으로', 'cloud-fog', 'dreamy and surreal']
+      ] },
+      { key: 'audio', q: '소리는 어떻게 넣을까요?', multi: true, optional: true, options: [
+        ['배경음악', 'music', 'soft background music'], ['효과음', 'audio-lines', 'realistic sound effects'], ['주변 소리', 'waves', 'natural ambient sound'], ['내레이션', 'mic', 'a calm narrator voice-over'], ['소리 없음', 'volume-x', 'no audio, silent']
+      ] },
+      { key: 'ratio', q: '비율은?', options: [
+        ['16:9 가로', 'txt:16:9', '16:9'], ['9:16 세로', 'txt:9:16', '9:16']
       ] },
       { key: 'extra', q: '추가 조건 (선택)', multi: true, optional: true, options: [
         ['자막·글자 없이', 'ban', 'no text or subtitles'], ['슬로모션', 'turtle', 'smooth slow motion'], ['자연스러운 동작', 'activity', 'natural realistic movement'], ['마지막 제품 클로즈업', 'scan-search', 'end with a close-up of the product']
