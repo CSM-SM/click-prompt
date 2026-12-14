@@ -319,5 +319,40 @@ button { font: inherit; color: inherit; }
 
 .pill[hidden] { display: none; }
 
+/* ───── 방문자 카운터 ───── */
+.stats {
+  display: flex; align-items: center; gap: 12px; height: 36px; padding: 0 16px; border-radius: 99px;
+  background: rgba(255, 255, 255, .035); border: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font-size: 12.5px; white-space: nowrap; opacity: .55; transition: opacity .6s var(--ease);
+}
+.stats.ready { opacity: 1; }
+.stat { display: inline-flex; align-items: center; gap: 6px; }
+.stat em { font-style: normal; color: var(--muted); letter-spacing: -.01em; }
+.stat b { font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; display: inline-block; }
+.stat.live b { color: #7ee2a8; }
+.stat-sep { width: 1px; height: 12px; background: rgba(255, 255, 255, .12); }
+.stat .dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 8px #3ddc84; }
+.stat .dot::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1px solid #3ddc84; animation: livePulse 2s var(--ease) infinite; }
+@keyframes livePulse { 0% { transform: scale(.5); opacity: .9; } 100% { transform: scale(1.6); opacity: 0; } }
+.stat b.bump { animation: statBump .6s var(--ease); }
+@keyframes statBump { 0% { transform: translateY(4px); opacity: .2; } 100% { transform: none; opacity: 1; } }
+@media (max-width: 1100px) {
+  .progress { min-width: 140px; }
+}
+@media (max-width: 720px) {
+  .top-right { gap: 8px; }
+  .stats { height: 30px; padding: 0 11px; gap: 8px; font-size: 11.5px; }
+  .stat { gap: 4px; }
+  .stat.live em { display: none; }
+  #homeBtn { width: 34px; height: 34px; padding: 0; justify-content: center; flex-shrink: 0; }
+  #homeBtn span { display: none; }
+  .brand { flex-shrink: 0; white-space: nowrap; }
+}
+@media (max-width: 360px) {
+  .brand-name { font-size: 17px; }
+  .stats { padding: 0 9px; gap: 6px; }
+}
+
 .stage.list .panel { margin-top: 36px; }
 
