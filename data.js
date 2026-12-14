@@ -434,7 +434,7 @@ const FLOWS = {
     topicHint: { q: '영상 장면을 한 줄로 적어주세요', ph: '예: 비 오는 밤거리를 걷는 여성', phEn: '예: a woman walking down a rainy street at night (영어로 쓰면 더 정확해요)' },
     steps: [
       { key: 'use', q: '어떤 영상인가요?', options: [
-        ['광고 영상', 'tv', 'commercial ad'], ['숙폼(릴스·쇼츠)', 'smartphone', 'short-form vertical video'], ['제품 소개', 'package', 'product showcase'], ['뮤직비디오 느낌', 'music', 'music video'], ['시네마틱 장면', 'film', 'cinematic scene'], ['브이로그', 'video', 'vlog style']
+        ['광고 영상', 'tv', 'commercial ad'], ['숏폼(릴스·쇼츠)', 'smartphone', 'short-form vertical video'], ['제품 소개', 'package', 'product showcase'], ['뮤직비디오 느낌', 'music', 'music video'], ['시네마틱 장면', 'film', 'cinematic scene'], ['브이로그', 'video', 'vlog style']
       ] },
       { key: 'subject', q: '무엇이 주인공인가요?', options: [
         ['인물', 'user', 'a person'], ['제품', 'package-open', 'a product'], ['음식', 'soup', 'food'], ['동물', 'cat', 'an animal'], ['풍경', 'mountain-snow', 'a landscape'], ['도시', 'building', 'a city']
