@@ -6,6 +6,7 @@
 
   /* 브랜드 구체 색상 (로고는 icons.js의 LOGOS) */
   const BRAND = {
+    aside: { c: '#0a9bff', c2: '#0558c9', ink: '#fff' },
     chatgpt: { c: '#10a37f', ink: '#fff' },
     claude: { c: '#d97757', ink: '#fff' },
     gemini: { c: '#4f7ef5', c2: '#9b5de5', ink: '#fff' },
@@ -16,7 +17,7 @@
     higgsfield: { c: '#d2f53c', c2: '#7f9a12', ink: '#0b0d12' },
     custom: { c: '#6b7385', ink: '#fff' }
   };
-  const ACCENT = { chatgpt: '#10a37f', claude: '#d97757', gemini: '#6d7cf2', perplexity: '#1f9aa8', deepseek: '#4d6bfe', higgsfield: '#c6e83a' };
+  const ACCENT = { aside: '#0a9bff', chatgpt: '#10a37f', claude: '#d97757', gemini: '#6d7cf2', perplexity: '#1f9aa8', deepseek: '#4d6bfe', higgsfield: '#c6e83a' };
 
   const S = { ai: null, mode: null, ans: {}, custom: {}, idx: 0, topic: '', refs: '', files: [], edited: null };
   let busy = false;
@@ -131,6 +132,29 @@
   }
 
   const BUILDERS = {
+    agent() {
+      const at = one('atask'), stop = one('stop');
+      const page = S.mode && S.mode.id === 'ask';
+      return assemble([
+        { t: '목표', tag: 'goal', c: `${at ? v(at) : '아래 작업을 해줘.'}\n- 해야 할 일: ${topic()}${page ? '\n- 기준: 지금 열려 있는 페이지' : ''}` },
+        many('sites').length && { t: '작업할 사이트', tag: 'sites', c: bullets(many('sites').map(v)) + '\n(이미 로그인된 계정을 그대로 사용해줘.)' },
+        many('output').length && { t: '결과물', tag: 'output', c: bullets(many('output').map(v)) },
+        stop && { t: '멈출 지점', tag: 'stop', c: v(stop) },
+        many('rules').length && { t: '규칙', tag: 'rules', c: bullets(many('rules').map(v)) },
+        filesSection(), refsSection()
+      ]);
+    },
+    routine() {
+      const rt = one('rtask'), fq = one('freq');
+      return assemble([
+        { t: '루틴 등록', tag: 'routine', c: `아래 작업을 루틴으로 등록하고 ${fq ? (fq.l.endsWith('마다') ? fq.l : fq.l + '에') : '정해진 시간마다'} 실행해줘.` },
+        { t: '매번 할 일', tag: 'task', c: `${rt ? v(rt) : '아래 내용을 확인해줘.'}\n- 대상: ${topic()}` },
+        many('sites').length && { t: '확인할 사이트', tag: 'sites', c: bullets(many('sites').map(v)) },
+        many('output').length && { t: '결과 전달', tag: 'output', c: bullets(many('output').map(v)) },
+        many('rules').length && { t: '규칙', tag: 'rules', c: bullets(many('rules').map(v)) },
+        filesSection(), refsSection()
+      ]);
+    },
     chat() {
       const task = one('task'), why = one('why'), aud = one('audience'), tone = one('tone'), len = one('length');
       return assemble([
@@ -584,7 +608,7 @@
           <button type="button" class="go" id="goBtn">
             <div class="orb brand" style="--c:${b.c};--c2:${b.c2 || b.c};--ink:${b.ink}">${logoHTML(S.ai.id, S.ai.name)}</div>
             <span class="go-lb">완성하고 ${canOpen ? esc(S.ai.name) + ' 열기' : '복사하기'}</span>
-            <span class="go-cap">${canOpen ? '프롬프트 복사 + 사이트 자동 실행' : '복사한 프롬프트를 사용하는 AI에 붙여넣으세요'}</span>
+            <span class="go-cap">${canOpen ? '프롬프트 복사 + 사이트 자동 실행' : esc(S.mode.pasteHint || '복사한 프롬프트를 사용하는 AI에 붙여넣으세요')}</span>
           </button>
         </div>
       </div>`;
@@ -734,7 +758,7 @@
   }
   function launchHint() {
     const m = S.mode;
-    if (!m.launch) return '프롬프트를 복사해 두었어요. 사용하는 AI의 입력창에 Ctrl+V(붙여넣기) 하세요.';
+    if (!m.launch) return '프롬프트를 복사해 두었어요. ' + (m.pasteHint || '사용하는 AI의 입력창에 Ctrl+V(붙여넣기) 하세요.');
     let h = m.prefill
       ? (m.autoSend ? `${S.ai.name}에 프롬프트가 들어가고 바로 실행돼요.` : `${S.ai.name} 입력창에 프롬프트가 자동으로 들어가요. 확인 후 전송만 누르세요.`)
       : `${S.ai.name}은(는) 자동 입력을 지원하지 않아 프롬프트를 복사해 두었어요. 입력창에 Ctrl+V(붙여넣기) 하세요.`;

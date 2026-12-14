@@ -3,6 +3,15 @@
 
 const AIS = [
   {
+    id: 'aside', name: 'Aside', desc: 'AI 브라우저 에이전트',
+    modes: [
+      { id: 'task', name: '새 작업', icon: 'bot', desc: '여러 사이트 자동 작업', flow: 'agent', pasteHint: 'Aside에서 Ctrl+Shift+E(맥은 Cmd+Shift+E)로 새 작업을 열고 붙여넣으세요.' },
+      { id: 'ask', name: 'Ask Aside', icon: 'panel-right', desc: '지금 보는 페이지 작업', flow: 'agent', pasteHint: '작업할 페이지에서 Ctrl+E(맥은 Cmd+E)로 사이드 패널을 열고 붙여넣으세요.' },
+      { id: 'routine', name: '루틴', icon: 'calendar-sync', desc: '정해진 시간에 반복', flow: 'routine', pasteHint: 'Aside에서 Ctrl+Shift+E로 새 작업을 열고 붙여넣으면 루틴으로 등록해줘요.' },
+      { id: 'project', name: '프로젝트 지침', icon: 'folder-cog', desc: 'AGENTS.md 만들기', flow: 'assistant', pasteHint: 'Aside 설정 > Projects에서 프로젝트의 지침(AGENTS.md)에 붙여넣으세요.' }
+    ]
+  },
+  {
     id: 'chatgpt', name: 'ChatGPT', mark: 'GPT', color: '#10a37f', desc: 'OpenAI',
     modes: [
       { id: 'chat', name: '채팅', icon: 'message-circle', desc: '질문·글쓰기·기획', flow: 'chat', launch: 'https://chatgpt.com/?prompt={q}', prefill: true },
@@ -82,7 +91,81 @@ const METHOD = [
   ['마지막에 개선안 3개', 'lightbulb', '', '결과물 마지막에 더 좋아질 수 있는 개선 제안 3가지를 덧붙여줘.']
 ];
 
+const SITES = [
+  ['알아서 찾기', 'globe', '', '필요한 사이트는 알아서 찾아서'], ['Gmail', 'mail'], ['구글 시트', 'sheet'], ['네이버', 'txt:N'], ['쿠팡', 'shopping-bag'],
+  ['노션', 'notebook-pen'], ['슬랙', 'hash'], ['인스타그램', 'camera'], ['유튜브', 'circle-play']
+];
+const AGENT_RULES = [
+  ['부족한 정보는 먼저 질문', 'message-circle-question', '', '조건이 분명하지 않으면 시작 전에 먼저 질문해줘.'],
+  ['로그인 필요하면 알리기', 'lock', '', '로그인이나 본인인증이 필요하면 멈추고 알려줘.'],
+  ['개인정보 입력 금지', 'shield-alert', '', '주민번호·카드번호 같은 민감한 정보는 입력하지 마.'],
+  ['삭제 금지', 'ban', '', '어떤 것도 삭제하지 마.'],
+  ['확인 안 된 건 표시', 'triangle-alert', '', '확실하지 않은 정보는 [확인 필요]로 표시해줘.']
+];
+
 const FLOWS = {
+  /* ───────── Aside: 브라우저 작업 ───────── */
+  agent: {
+    label: '브라우저 작업',
+    topicHint: { q: 'Aside에게 시킬 일을 한 줄로 적어주세요', ph: '예: 쿠팡에서 3만원 이하 가습기 3개를 비교해서 시트에 정리' },
+    steps: [
+      { key: 'atask', q: 'Aside에게 무엇을 시킬까요?', options: [
+        ['자료 조사·비교', 'search', '', '여러 사이트를 돌아다니며 정보를 찾아 비교해줘.'],
+        ['쇼핑·가격 비교', 'shopping-cart', '', '조건에 맞는 상품을 찾아 가격·배송·리뷰를 비교해줘.'],
+        ['메일·메시지 처리', 'mail', '', '메일·메시지를 확인하고 필요한 답장을 준비해줘.'],
+        ['폼 작성·신청', 'clipboard-list', '', '신청서나 입력 양식을 대신 채워줘.'],
+        ['파일 다운로드·정리', 'download', '', '필요한 파일을 찾아 내려받고 정리해줘.'],
+        ['시트·문서 정리', 'sheet', '', '찾은 내용을 구글 시트나 문서에 정리해줘.'],
+        ['SNS·콘텐츠 게시', 'send', '', '콘텐츠를 준비해서 게시 직전 상태까지 만들어줘.'],
+        ['예약·일정 잡기', 'calendar-check', '', '조건에 맞는 예약이나 일정을 찾아 잡아줘.'],
+        ['지금 페이지 요약', 'scroll-text', '', '지금 보고 있는 페이지를 읽고 핵심을 정리해줘.']
+      ] },
+      { key: 'sites', q: '어느 사이트에서 작업하나요?', multi: true, optional: true, options: [['지금 보는 페이지', 'app-window', '', '지금 열려 있는 페이지']].concat(SITES) },
+      { key: 'output', q: '결과는 어떻게 받을까요?', multi: true, preset: [0], options: [
+        ['요약 보고', 'file-text', '', '마지막에 결과를 짧게 요약해서 보고해줘.'],
+        ['비교표', 'table', '', '비교 결과를 표로 정리해줘.'],
+        ['구글 시트에 기록', 'sheet', '', '결과를 구글 시트에 정리하고 링크를 알려줘.'],
+        ['파일로 저장', 'file-check', '', '결과물을 파일로 저장해줘.'],
+        ['스크린샷 증빙', 'image', '', '확인한 화면을 스크린샷으로 남겨줘.'],
+        ['출처 링크', 'link', '', '확인한 페이지 링크를 함께 적어줘.']
+      ] },
+      { key: 'stop', q: '어디서 멈출까요?', options: [
+        ['초안까지만', 'pencil-line', '', '보내거나 게시하지 말고 초안 저장까지만 해줘.'],
+        ['결제 직전 멈춤', 'credit-card', '', '장바구니까지만 담고 결제는 하지 마.'],
+        ['제출 전 확인', 'hand', '', '제출·전송·결제 전에는 반드시 나에게 먼저 확인받아줘.'],
+        ['끝까지 진행', 'check', '', '확인 없이 끝까지 진행해줘. 단, 결제·송금은 하지 마.']
+      ] },
+      { key: 'rules', q: '꼭 지킬 규칙은?', multi: true, optional: true, preset: [0], options: AGENT_RULES }
+    ]
+  },
+
+  /* ───────── Aside: 루틴 ───────── */
+  routine: {
+    label: '루틴',
+    topicHint: { q: '무엇을 확인할지 한 줄로 적어주세요', ph: '예: 네이버 쇼핑 다이슨 청소기 V15 가격' },
+    steps: [
+      { key: 'rtask', q: '어떤 일을 반복할까요?', options: [
+        ['아침 브리핑', 'sunrise', '', '필요한 정보를 모아 브리핑해줘.'],
+        ['가격 변동 알림', 'trending-down', '', '지정한 상품의 가격을 확인하고 변동이 있으면 알려줘.'],
+        ['받은편지함 요약', 'mail-open', '', '새로 온 메일을 확인해 중요한 것만 요약해줘.'],
+        ['뉴스·경쟁사 모니터링', 'newspaper', '', '관련 뉴스와 경쟁사 소식을 확인해 정리해줘.'],
+        ['리뷰·댓글 확인', 'message-square-text', '', '새 리뷰와 댓글을 확인하고 답이 필요한 것을 알려줘.'],
+        ['매출·성과 리포트', 'chart-column-increasing', '', '매출·성과 숫자를 확인해 리포트를 만들어줘.']
+      ] },
+      { key: 'freq', q: '얼마나 자주 할까요?', options: [
+        ['매일 아침 9시', 'sunrise'], ['매일 저녁 6시', 'sunset'], ['평일 아침 9시', 'briefcase'], ['매주 월요일 아침', 'calendar-days'], ['3시간마다', 'timer']
+      ] },
+      { key: 'sites', q: '어느 사이트를 확인할까요?', multi: true, optional: true, options: SITES },
+      { key: 'output', q: '결과는 어떻게 받을까요?', multi: true, preset: [0], options: [
+        ['3줄 요약', 'scissors', '', '결과를 3줄로 요약해줘.'],
+        ['표로 정리', 'table', '', '결과를 표로 정리해줘.'],
+        ['구글 시트에 기록', 'sheet', '', '매번 결과를 구글 시트에 한 줄씩 기록해줘.'],
+        ['변화 있을 때만 알림', 'bell-ring', '', '지난번과 달라진 점이 있을 때만 알려줘.']
+      ] },
+      { key: 'rules', q: '꼭 지킬 규칙은?', multi: true, optional: true, preset: [0], options: AGENT_RULES }
+    ]
+  },
+
   /* ───────── 대화형: 글쓰기·기획 등 ───────── */
   chat: {
     label: '대화형',
