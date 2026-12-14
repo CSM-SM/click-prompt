@@ -79,7 +79,7 @@ const AIS = [
     ]
   },
   {
-    id: 'flow', name: 'Flow', desc: 'Google Veo 영상', lang: 'en',
+    id: 'flow', name: 'Google Flow', desc: 'Veo AI 영상', lang: 'en',
     modes: [
       { id: 'text', name: '텍스트→영상', icon: 'clapperboard', desc: '글로 영상 만들기', flow: 'veo', launch: 'https://flow.google.com/', pasteHint: 'Flow에서 새 프로젝트를 열고 입력창에 붙여넣으세요.' },
       { id: 'frames', name: '이미지→영상', icon: 'images', desc: '사진을 움직이게', flow: 'veo', launch: 'https://flow.google.com/', pasteHint: 'Flow에서 이미지를 첫 프레임으로 올리고 입력창에 붙여넣으세요.' },
@@ -102,7 +102,7 @@ const METHOD = [
 const SITES = [
   ['알아서 찾기', 'globe', '', '필요한 사이트는 알아서 찾아서'], ['Gmail', 'mail'], ['구글 시트', 'sheet'], ['네이버', 'txt:N'], ['쿠팡', 'shopping-bag'],
   ['노션', 'notebook-pen'], ['슬랙', 'hash'], ['인스타그램', 'camera'], ['유튜브', 'circle-play'],
-  ['Flow', 'clapperboard', '', 'Google Flow(flow.google.com)'], ['힉스필드', 'wand-sparkles', '', '힉스필드(higgsfield.ai)']
+  ['플로우', 'messages-square', '', '플로우(flow.team) 업무 협업툴'], ['힉스필드', 'wand-sparkles', '', '힉스필드(higgsfield.ai)']
 ];
 const AGENT_RULES = [
   ['부족한 정보는 먼저 질문', 'message-circle-question', '', '조건이 분명하지 않으면 시작 전에 먼저 질문해줘.'],
@@ -127,7 +127,7 @@ const FLOWS = {
         ['시트·문서 정리', 'sheet', '', '찾은 내용을 구글 시트나 문서에 정리해줘.'],
         ['SNS·콘텐츠 게시', 'send', '', '콘텐츠를 준비해서 게시 직전 상태까지 만들어줘.'],
         ['예약·일정 잡기', 'calendar-check', '', '조건에 맞는 예약이나 일정을 찾아 잡아줘.'],
-        ['AI 영상·이미지 만들기', 'clapperboard', '', 'Flow 같은 AI 도구에서 영상·이미지를 만들고 결과물을 내려받아줘.'],
+        ['AI 영상·이미지 만들기', 'clapperboard', '', 'AI 도구(Google Flow·힉스필드 등)에서 영상·이미지를 만들고 결과물을 내려받아줘.'],
         ['지금 페이지 요약', 'scroll-text', '', '지금 보고 있는 페이지를 읽고 핵심을 정리해줘.']
       ] },
       { key: 'sites', q: '어느 사이트에서 작업하나요?', multi: true, optional: true, options: [['지금 보는 페이지', 'app-window', '', '지금 열려 있는 페이지']].concat(SITES) },
