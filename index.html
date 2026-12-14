@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>클릭프롬 | 동그라미만 누르면 프롬프트 완성</title>
+  <meta name="description" content="프롬프트를 몰라도 괜찮아요. AI를 고르고 동그라미만 누르면 잘 짜인 프롬프트가 완성되고, 고른 AI가 바로 열립니다." />
+  <meta property="og:title" content="클릭프롬 | 동그라미만 누르면 프롬프트 완성" />
+  <meta property="og:description" content="ChatGPT·Claude·Gemini·Grok·Kimi·힉스필드까지, 클릭만으로 프롬프트를 설계하세요." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='%2322d3ee'/><circle cx='50' cy='50' r='18' fill='%230b0f17'/></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <a class="brand" href="./" aria-label="처음으로">
+      <span class="brand-dot"></span>
+      <span class="brand-name">클릭프롬</span>
+      <span class="brand-sub">동그라미만 누르면 프롬프트 완성</span>
+    </a>
+    <div class="progress" aria-label="진행률">
+      <div class="progress-bar"><i id="progressFill"></i></div>
+      <span id="progressText">1단계</span>
+    </div>
+  </header>
+
+  <nav class="trail" id="trail" aria-label="선택한 경로"></nav>
+
+  <main class="layout">
+    <section class="stage" id="stage" aria-live="polite">
+      <svg id="links" aria-hidden="true"></svg>
+      <div id="hub" class="hub"></div>
+      <div id="nodes" class="nodes"></div>
+      <div id="panel" class="panel"></div>
+    </section>
+
+    <aside class="preview" id="preview">
+      <button class="preview-toggle" id="previewToggle" type="button">
+        <span>프롬프트 미리보기</span><b id="previewCount">0자</b>
+      </button>
+      <div class="preview-body">
+        <div class="preview-head">
+          <strong>지금까지 만든 프롬프트</strong>
+          <button type="button" class="mini" id="previewCopy">복사</button>
+        </div>
+        <pre id="previewText"></pre>
+        <p class="preview-note">고를 때마다 실시간으로 바뀌어요. 입력한 내용은 서버로 전송·저장되지 않습니다.</p>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
